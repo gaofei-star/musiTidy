@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package + dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run smoke tests (synthetic files, no real library needed)
+        run: pytest -v
+
+  # CLI smoke: install from source and exercise the help + a full dry-run
+  cli:
+    name: CLI end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      - name: CLI help
+        run: musitidy --help
+      - name: Full pipeline dry-run on a synthetic library
+        run: |
+          python -c "
+          import os, struct, tempfile
+          from mutagen.flac import FLAC
+          d = tempfile.mkdtemp(); lib = os.path.join(d, 'music'); os.makedirs(lib)
+          p = os.path.join(lib, 't.flac')
+          payload = struct.pack('>HH', 4096, 4096) + (0).to_bytes(3,'big') + (0).to_bytes(3,'big')
+          payload += ((44100 << 44) | (1 << 41) | (15 << 36) | 1).to_bytes(8,'big') + bytes(16)
+          data = b'fLaC' + bytes([0x80]) + len(payload).to_bytes(3,'big') + payload + b'\xff\xfb\x90\x00' + b'\x00'*417
+          open(p,'wb').write(data)
+          a = FLAC(p); a['ARTIST']=['Beethoven']; a['TITLE']=['Sym 5']; a.save()
+          open('/tmp/ci_lib','w').write(lib)
+          "
+          musitidy scan "$(cat /tmp/ci_lib)" --out /tmp/ci_tracks.ndjson
+          musitidy analyze --tracks /tmp/ci_tracks.ndjson
+          musitidy genre --tracks /tmp/ci_tracks.ndjson --propose /tmp/ci_prop.json
+          echo "CLI pipeline dry-run completed"
