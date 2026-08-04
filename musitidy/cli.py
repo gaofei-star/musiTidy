@@ -35,7 +35,7 @@ def _load_tracks(args):
 def cmd_scan(args):
     summary = scanner.scan(args.root, args.out)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return summary
+    return None
 
 
 def cmd_analyze(args):
@@ -96,7 +96,7 @@ def cmd_genre(args):
 
     if not args.apply:
         print("\nDRY-RUN: 未写入任何文件。加 --apply 执行。")
-        return proposal
+        return None
 
     # --- apply (real writes, audit-logged, no-change guard) ---
     written = {"normalize": 0, "clear": 0, "fill": 0, "skip": 0}
@@ -151,7 +151,7 @@ def cmd_genre(args):
     for w in warnings[:10]:
         print("  !", w[0].split("/")[-1], w[1])
     print("audit log ->", log_path)
-    return proposal
+    return None
 
 
 def cmd_dedup(args):
@@ -195,7 +195,7 @@ def cmd_dedup(args):
             {"重复分组": (["动作", "类型", "格式", "质量分", "原因", "文件"], table_rows)},
             ["保留 = 每组质量分最高者", "隔离 = 移动到 quarantine/ 目录（可回滚），绝不删除"]))
         print("HTML ->", args.html)
-    return out
+    return None
 
 
 def cmd_isolate(args):
@@ -214,7 +214,7 @@ def cmd_isolate(args):
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if not args.apply:
         print("DRY-RUN: 未移动任何文件。加 --apply 执行。")
-    return summary
+    return None
 
 
 def cmd_quarantine_undo(args):
@@ -222,7 +222,7 @@ def cmd_quarantine_undo(args):
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if not args.apply:
         print("DRY-RUN: 未移动任何文件。加 --apply 执行。")
-    return res
+    return None
 
 
 def cmd_rollback(args):
@@ -230,7 +230,7 @@ def cmd_rollback(args):
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if not args.apply:
         print("DRY-RUN: 未改写任何文件。加 --apply 执行。")
-    return res
+    return None
 
 
 def cmd_check(args):
