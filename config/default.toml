@@ -1,0 +1,30 @@
+# musiTidy 默认配置（可用 --config 覆盖；均为纯数据，无逻辑）
+
+[genre]
+# Roon 标准流派词表（规范化目标；可按个人口味增删）
+vocab = [
+  "Alternative","Ambient","Blues","Cantopop","Children's","Classical",
+  "Comedy / Spoken","Country","Dance","Electronic","Folk","Hip-Hop / Rap",
+  "Holiday","Indie","Jazz","Latin","Metal","Mandopop","New Age","Opera",
+  "Pop","R&B / Soul","Reggae","Rock","Soundtrack","Video Game","World",
+  "J-Pop","K-Pop","Celtic","Gospel",
+]
+# 推断置信度门槛：b1 同目录多数派最小占比 / b3 同艺人多数派(high, medium)
+same_dir_share = 0.6
+artist_prop_min_tracks = 3
+artist_prop_share_high = 0.7
+artist_prop_share_medium = 0.5
+
+[dedup]
+# 时长差阈值（秒），超出视为不同曲目
+duration_tol_s = 2.5
+# 元数据相似度阈值（0-1），title 相似度 >= 此值才并入同组
+title_sim = 0.92
+
+[quarantine]
+# 隔离目录名（放在库根下）；永远不会执行删除，只移动+记录
+dir_name = "quarantine"
+
+[scan]
+# 跳过的目录名（任意层级）
+skip_dirs = [".", "@", "#", "quarantine", ".quarantine", "Thumbs", "AppleDouble"]

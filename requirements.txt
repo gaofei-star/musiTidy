@@ -1,0 +1,3 @@
+mutagen>=1.47
+# optional: roonapi  (Roon Core 桥接)
+# optional: pytest   (测试)

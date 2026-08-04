@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musitidy"
+version = "0.1.0"
+description = "Local music library manager: tag, classify, dedup — DRY-RUN-first, audit-logged, reversible. Roon-compatible (never moves your files)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "musiTidy contributors" }]
+keywords = ["music", "tags", "dedup", "duplicates", "roon", "mutagen", "metadata"]
+dependencies = ["mutagen>=1.47"]
+
+[project.optional-dependencies]
+roon = ["roonapi>=1.1.2"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+musitidy = "musitidy.cli:main"
+
+[tool.setuptools]
+packages = ["musitidy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
